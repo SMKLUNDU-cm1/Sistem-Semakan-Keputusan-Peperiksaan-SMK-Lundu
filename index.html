@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hub Sijil Keputusan AR3 | SMK Lundu</title>
+<link rel="icon" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--panel:#07090f;--line:#16233d;--blue:#2f8cff;--ice:#9fd0ff;--text:#e8f1ff;--muted:#7f93b5;--err:#ff6b7a}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{background:radial-gradient(ellipse at 50% -10%,#0b1f45 0%,#000 55%) fixed;color:var(--text);font-family:'Outfit',system-ui,sans-serif;display:flex;justify-content:center;padding:32px 16px}
+.wrap{width:100%;max-width:560px}
+header{text-align:center;margin-bottom:28px}
+.logo{width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 0 18px rgba(47,140,255,.55))}
+.sekolah{font-family:'Cormorant Garamond',serif;font-size:1.7rem;letter-spacing:.04em;margin-top:10px}
+.tajuk{color:var(--ice);font-weight:300;margin-top:4px}
+.bolt{display:block;margin:14px auto 0;width:150px;height:22px;filter:drop-shadow(0 0 6px var(--blue))}
+.bolt path{stroke:var(--blue);stroke-width:2;fill:none;stroke-linejoin:round;stroke-dasharray:260;stroke-dashoffset:260;animation:zap 1.4s ease-out forwards}
+@keyframes zap{to{stroke-dashoffset:0}}
+.kad{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:0 0 0 1px rgba(47,140,255,.08),0 0 40px rgba(47,140,255,.12)}
+label{display:block;font-size:.95rem;color:var(--ice);margin-bottom:8px}
+.baris{display:flex;gap:10px}
+input{flex:1;min-width:0;background:#000;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:13px 14px;font:inherit;font-size:1.1rem;letter-spacing:.08em}
+input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,140,255,.25)}
+button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:10px;padding:13px 22px;color:#00112b;background:linear-gradient(135deg,#7cc0ff,#2f8cff);box-shadow:0 0 18px rgba(47,140,255,.45)}
+button:hover{filter:brightness(1.1)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+button:disabled{opacity:.6;cursor:wait}
+.nota{color:var(--muted);font-size:.85rem;margin-top:10px}
+#status{margin-top:18px;min-height:1.2em;text-align:center;color:var(--muted)}
+#status.err{color:var(--err)}
+.hasil{margin-top:18px;border-left:3px solid var(--blue);background:var(--panel);border-radius:0 12px 12px 0;padding:18px 20px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.hasil+.hasil{margin-top:14px}
+.nama{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:700}
+.maklumat{color:var(--muted);margin:2px 0 12px}
+.fail{font-size:.9rem;color:var(--ice);margin-bottom:14px;word-break:break-word}
+.aksi{display:flex;gap:10px;flex-wrap:wrap}
+.aksi a{text-decoration:none;font-weight:600;border-radius:10px;padding:11px 18px}
+.muat{color:#00112b;background:linear-gradient(135deg,#7cc0ff,#2f8cff);box-shadow:0 0 14px rgba(47,140,255,.4)}
+.lihat{color:var(--ice);border:1px solid var(--blue)}
+footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:28px}
+@media(max-width:420px){.baris{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.bolt path{animation:none;stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="logo" id="logo" src="logo.png" alt="Logo SMK Lundu"
+         onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1Zrkv42oKLawd_FrlpUP0pDKm1EYh7s0g&sz=w400'">
+    <div class="sekolah">Sekolah Menengah Kebangsaan Lundu</div>
+    <div class="tajuk">Muat Turun Sijil Keputusan Peperiksaan AR3</div>
+    <svg class="bolt" viewBox="0 0 150 22" aria-hidden="true"><path d="M0 11 H48 L58 2 L66 19 L76 5 L84 11 H150"/></svg>
+  </header>
+
+  <main class="kad">
+    <label for="ic">Nombor kad pengenalan</label>
+    <div class="baris">
+      <input id="ic" inputmode="numeric" maxlength="14" placeholder="contoh: 080512130123" autocomplete="off">
+      <button id="cari">Cari sijil</button>
+    </div>
+    <p class="nota">Masukkan 12 digit tanpa sengkang (-).</p>
+    <div id="status" role="status" aria-live="polite"></div>
+    <div id="hasil"></div>
+  </main>
+  <footer>&copy; SMK Lundu</footer>
+</div>
+
+<script>
+// GANTI dengan URL Web App Apps Script anda (berakhir dengan /exec)
+var API_URL = 'https://script.google.com/macros/s/AKfycbzbPoY89YM5u1uQpp_8u797wlqilmCN1Wcp_geJjxdfdB00QqRpNU7f9BzgD6Dq4Nmo/exec';
+
+var ic = document.getElementById('ic'), btn = document.getElementById('cari'),
+    st = document.getElementById('status'), out = document.getElementById('hasil');
+
+function esc(s){var d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML;}
+function papar(msg, err){st.textContent=msg;st.className=err?'err':'';}
+
+async function cari(){
+  var nilai = ic.value.replace(/\D/g,'');
+  out.innerHTML = '';
+  if (nilai.length !== 12){ papar('Masukkan nombor kad pengenalan 12 digit.', true); ic.focus(); return; }
+  if (API_URL.indexOf('http') !== 0){ papar('URL Web App belum ditetapkan dalam index.html.', true); return; }
+  btn.disabled = true; papar('Mencari sijil anda...');
+  try {
+    var r = await fetch(API_URL + '?ic=' + encodeURIComponent(nilai));
+    var d = await r.json();
+    if (!d.ok){ papar(d.mesej || 'Tiada rekod dijumpai.', true); return; }
+    papar(d.rekod.length + ' sijil dijumpai.');
+    out.innerHTML = d.rekod.map(function(x){
+      return '<div class="hasil"><div class="nama">'+esc(x.nama)+'</div>'
+       +'<div class="maklumat">Kelas '+esc(x.kelas)+' &middot; Sekolah Menengah Kebangsaan Lundu</div>'
+       +'<div class="fail">'+esc(x.namaFail)+'</div>'
+       +'<div class="aksi"><a class="muat" href="'+esc(x.muat)+'" target="_blank" rel="noopener">Muat turun sijil</a>'
+       +'<a class="lihat" href="'+esc(x.lihat)+'" target="_blank" rel="noopener">Lihat sijil</a></div></div>';
+    }).join('');
+  } catch (e) {
+    papar('Sambungan gagal. Semak internet anda dan cuba lagi.', true);
+  } finally { btn.disabled = false; }
+}
+btn.addEventListener('click', cari);
+ic.addEventListener('keydown', function(e){ if (e.key === 'Enter') cari(); });
+</script>
+</body>
+</html>
